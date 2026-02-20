@@ -44,45 +44,46 @@ function renderNotes() {
         .forEach(({ note, index }) => {
             const noteEl = document.createElement("div");
             noteEl.className =
-                "note bg-white rounded-lg shadow-sm border border-gray-200";
+                "note bg-white 700 rounded-lg shadow-sm border border-gray-200";
 
             const inner = document.createElement("div");
             inner.className =
-                "note-inner p-4 resize-y overflow-auto min-h-[140px] min-w-[220px]";
+                "note-inner max-w-full p-4 resize-y overflow-hidden min-h-[140px] min-w-[220px] flex flex-col";
 
+            // restore saved size
             if (note.width && note.height) {
                 inner.style.width = note.width + "px";
                 inner.style.height = note.height + "px";
             }
 
             inner.innerHTML = `
-            <div class="flex justify-between items-start mb-3">
-                <span class="text-xs text-gray-400">
-                    ${new Date(note.date).toLocaleDateString("id-ID", {
-                        day: "numeric",
-                        month: "short",
-                        year: "2-digit"
-                    })}
-                </span>
-                <button
-                    onclick="deleteNote(${index})"
-                    class="text-gray-400 hover:text-red-500 transition-colors"
-                >
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
+                <div class="flex justify-between items-start mb-3">
+                    <span class="text-xs text-gray-400">
+                        ${new Date(note.date).toLocaleDateString("id-ID", {
+                            day: "numeric",
+                            month: "short",
+                            year: "2-digit",
+                        })}
+                    </span>
+                    <button
+                        onclick="deleteNote(${index})"
+                        class="text-gray-400 hover:text-red-500 transition-colors"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
 
-            <textarea
-                oninput="updateNote(${index}, this.value)"
-                class="w-full text-gray-800 text-base leading-relaxed resize-none"
-                placeholder="Write something..."
-                rows="5"
-            >${note.text || ""}</textarea>
-        `;
+                <textarea
+                    oninput="updateNote(${index}, this.value)"
+                    class="flex-1 min-h-0 w-full bg-transparent outline-none text-gray-800 text-base leading-relaxed resize-none overflow-auto break-words whitespace-pre-wrap"
+                    placeholder="Write something..."
+                >${note.text || ""}</textarea>
+            `;
 
+            // save size after resize
             inner.addEventListener("mouseup", () => {
                 const rect = inner.getBoundingClientRect();
                 notes[index].width = Math.round(rect.width);
@@ -94,6 +95,7 @@ function renderNotes() {
             container.appendChild(noteEl);
         });
 }
+
 
 document.getElementById("addNote").addEventListener("click", () => {
     notes.unshift({
